@@ -8,6 +8,27 @@ The artifacts support inspection of the recorded experimental outputs, recalcula
 
 The implementation combines vector retrieval, graph relationships between document chunks, and Corporate Logic Knowledge Memory (CLKM) guidance.
 
+## Additional evaluation materials and model identification
+
+The original extended evaluation used **Qwen2.5-7B**, with the Ollama identifier `qwen2.5:7b`. Earlier references to Qwen3-4B in the manuscript or README were incorrect. The recorded model identities in the configuration files and run manifests are the authoritative record. The original Qwen response records and their scores are preserved.
+
+The preliminary comparison uses **GPT-4o** (requested API snapshot `gpt-4o-2024-08-06`), **Phi-4** (`phi4:latest`) and **Qwen2.5-7B** (`qwen2.5:7b`). The additional extended experiments generate answers with **Phi-4**, while retaining the recorded Qwen2.5-7B graph-construction provenance and `nomic-embed-text` embeddings. Generation identity and index-construction identity are distinct. Model digests and runtime records are retained in the result packages; tags alone do not guarantee identical weights in a fresh run.
+
+| Evidence in the paper | Recorded sample | Main result package |
+|---|---|---|
+| Preliminary comparison, Table 1 | Five incident-summary tasks, ten conditions, five repetitions; 250 answers | [Table1_AI_Assessment.zip](revision_materials/table1/Table1_AI_Assessment.zip) with its [raw run](revision_materials/table1/Table1_results_to_return.zip) |
+| Original Qwen2.5-7B extended comparison | Six conditions; 21 scored questions per condition; one repetition; generation failures retained | [AAIB_V3_Semantic_Results.zip](AAIB_V3_Semantic_Results.zip) |
+| Phi-4 extended comparison | Six conditions plus a separate static condition; 147 answers in total; one repetition per condition | [Six-condition assessment](revision_materials/extended/AAIB_Phi4_V4_R1_Assessment.zip) and [static/combined assessment](revision_materials/extended/AAIB_Phi4_V4_Static_Assessment.zip) |
+| Phi-4 repeated evaluation | Six conditions, 21 questions, five repetitions; 630 answers | [AAIB_Phi4_Five_Run_Analysis.zip](revision_materials/repeated/AAIB_Phi4_Five_Run_Analysis.zip) |
+
+The assessments are **conversational-AI judgments without independent human or domain-expert validation**. They are not claimed to be fully blinded. Questions and reference requirements are AI-authored. The reported experiments use development material from five incident groups; the reserved test reports were not evaluated. The five-run standard deviation measures variation in run-level scores on these same questions, not uncertainty in the judgments or generalisation to unseen incidents. The separately reported static-CLKM and original Qwen comparisons remain single-run.
+
+The preliminary Table 1 uses task-specific reference-unit precision, recall and F1. Every condition retains 25 answers and F1 is averaged per answer. Conservative context packing admitted only three or four vector-ranked passages and no appended graph neighbours; the table therefore uses “+ retrieval” and does not establish a graph-expansion benefit. Its scores were produced by the recorded conversational-AI assessment, **not** the optional `llama3.1:8b` assessor described in the generation package. Use `Table1_AI_Assessment/reproduce.py` to reproduce the reported numbers.
+
+The Phi-4 extended comparisons include vector controls matched to graph retrieval in whole-chunk count and evidence-word count. Total input tokens are not matched. In the relevance-ordered updated-CLKM condition, selected specialist guidance replaces the generic initial instruction; the static condition uses the initial instruction alone. Their comparison tests guidance composition and selection, not cumulative expert knowledge acquisition. No autonomous knowledge-learning or operational human-feedback benefit is established.
+
+See [the additional reproduction guide](revision_materials/README.md) for archive contents, verified offline commands, configuration-name mappings and metric definitions. The original workflow retained below refers specifically to the original Qwen2.5-7B experiment.
+
 ## 1. Supplementary packages
 
 | Archive | Contents |
@@ -16,20 +37,33 @@ The implementation combines vector retrieval, graph relationships between docume
 | `AAIB_Experiment_v3.zip` | Experimental code, configuration, prompts, graph expansion, and CLKM integration. |
 | `AAIB_V3_Semantic_Results.zip` | Recorded model outputs, semantic assessments, supporting evidence, and table-reproduction scripts. |
 
+The eight additional archives are under `revision_materials/`:
+
+| Archive | Purpose |
+|---|---|
+| [AAIB_Table1_Full.zip](revision_materials/table1/AAIB_Table1_Full.zip) | GPT-4o, Phi-4 and Qwen2.5-7B; five tasks, ten conditions, five repeats. |
+| [Table1_results_to_return.zip](revision_materials/table1/Table1_results_to_return.zip) | Frozen settings and all 250 recorded answers. |
+| [Table1_AI_Assessment.zip](revision_materials/table1/Table1_AI_Assessment.zip) | Explicit conversational-AI judgments, TP/FP/FN records, Table 1 and offline reproduction. |
+| [AAIB_Phi4_V4.zip](revision_materials/extended/AAIB_Phi4_V4.zip) | Six Phi-4 configurations, relevance ordering and matched-context vector controls. |
+| [AAIB_Phi4_V4_R1_Assessment.zip](revision_materials/extended/AAIB_Phi4_V4_R1_Assessment.zip) | 126 answers, judgments, frozen implementation and six-condition scores. |
+| [AAIB_Phi4_V4_Static.zip](revision_materials/extended/AAIB_Phi4_V4_Static.zip) | Separate static-CLKM condition with the same relevance-ordered evidence. |
+| [AAIB_Phi4_V4_Static_Assessment.zip](revision_materials/extended/AAIB_Phi4_V4_Static_Assessment.zip) | 21 answers and their judgments; combined seven-condition Phi-4 table. |
+| [AAIB_Phi4_Five_Run_Analysis.zip](revision_materials/repeated/AAIB_Phi4_Five_Run_Analysis.zip) | 630 answers, frozen code, ratings, per-run scores, mean/SD analysis and reproduction scripts. |
+
 Extract the archives into separate directories. Run commands from the directory containing the specified Python script.
 
-Use the version 3 experiment package for the extended evaluation. Instructions in the original data package describe an earlier workflow and should not replace the version 3 procedure below.
+Use the version 3 experiment package for the original Qwen2.5-7B extended evaluation. Use the additional packages listed above for the preliminary and Phi-4 experiments. Instructions in the original data package describe an earlier workflow and should not replace the corresponding experiment instructions.
 
-## 2. Evaluation scope
+## 2. Evaluation scope of the original Qwen2.5-7B experiment
 
 The prepared dataset contains 18 public AAIB reports and 80 questions:
 
 - Development: five reports and 22 questions.
 - Reserved test split: 13 reports and 58 questions.
 
-The reported extended evaluation uses the **development split only**. No held-out test results are reported.
+All reported evaluations use **development material only**. No held-out test results are reported.
 
-Six configurations are compared:
+The original Qwen2.5-7B experiment compares six configurations:
 
 | Configuration | Components |
 |---|---|
@@ -58,7 +92,7 @@ Only the following are required:
 
 No GPU, Ollama installation, model download, or additional Python package is required to recalculate the saved evaluation tables.
 
-### Running new experiments
+### Running the original Qwen2.5-7B experiment
 
 | Component | Requirement or recommendation |
 |---|---|
@@ -66,7 +100,7 @@ No GPU, Ollama installation, model download, or additional Python package is req
 | Python | Python 3.10 or later |
 | Python dependencies | Standard library for the supplied experiment workflow |
 | Model runtime | Ollama with its local API running |
-| Generation model | `qwen3-4b` |
+| Generation model | `qwen2.5:7b` |
 | Embedding model | `nomic-embed-text` |
 | GPU | A supported GPU is recommended for practical execution time |
 | GPU memory | An 8 GB GPU was used during development; this does not guarantee that the entire model and 32K context fit in GPU memory |
@@ -115,7 +149,7 @@ ollama --version
 Download the required models:
 
 ```powershell
-ollama pull qwen3-4b
+ollama pull qwen2.5:7b
 ollama pull nomic-embed-text
 ollama list
 ```
@@ -174,7 +208,7 @@ The experiment specifies the context length through the API's `num_ctx` setting.
 
 Do not silently reduce context length or output allowance to accommodate hardware. If settings must change, use a separate run directory and document the changes.
 
-## 6. Quick check: reproduce the reported tables
+## 6. Quick check: reproduce the original Qwen2.5-7B table
 
 Extract `AAIB_V3_Semantic_Results.zip`.
 
@@ -240,7 +274,7 @@ The `inputs/` directory also contains raw responses, question and memory snapsho
 
 Reviewers can trace aggregate results to individual responses and examine whether the assigned judgments are supported by the source material.
 
-## 8. Configure a fresh experiment
+## 8. Configure a fresh original-protocol Qwen2.5-7B experiment
 
 Extract `AAIB_Experiment_v3.zip` into a new directory.
 
@@ -256,7 +290,7 @@ Verify the principal settings against the saved results manifest:
 
 | Setting | Reported value |
 |---|---|
-| Generation model | `qwen3-4b` |
+| Generation model | `qwen2.5:7b` |
 | Embedding model | `nomic-embed-text` |
 | Chunk size | 250 words |
 | Chunk overlap | 40 words |
@@ -293,7 +327,7 @@ python experiment.py build --scope dev
 
 The builder uses the five development reports and writes the index under `work/index-dev/`.
 
-The three distributed archives do not contain the exact original retrieval index. Rebuilding can produce different graph candidates, so preserve the rebuilt index and its provenance.
+The three original archives do not contain the exact original retrieval index for that historical run. The additional Phi-4 result packages preserve the frozen index used in their own comparisons. Rebuilding can produce different graph candidates, so preserve the rebuilt index and its provenance.
 
 The supplied corpus is already included in the experiment package; no manual copying from the data archive is required for this workflow.
 
@@ -366,9 +400,9 @@ For independent validation, assess responses against their source reports and re
 
 ## 14. Reproducibility boundaries
 
-- This package is a reconstructed research evaluation, not the recovered original industrial implementation.
-- The preliminary experiments are not reproduced by this package.
-- The reported extended results are development results from five reports.
+- The original version 3 package is a reconstructed research evaluation, not the recovered original industrial implementation.
+- The original version 3 package does not reproduce Table 1. The additional Table 1 generation, raw-output and assessment packages provide that experiment and its recorded scores.
+- All reported experiments use development material from five incident groups; no reserved-test performance is claimed.
 - Semantic judgments were made using conversational AI with configuration identities visible; they are not independent expert assessments.
 - Recalculation reproduces saved-score aggregation, not independent semantic judgment.
 - Reference-quote coverage measures availability of selected quoted passages, not exhaustive semantic retrieval recall.
